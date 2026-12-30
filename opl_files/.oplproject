@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="ASCII"?><project>
+    	
+    <version>1.0</version>
+    	
+    <configs>
+        		
+        <config default="false" name="20_config" category="opl">
+            			
+            <ref name="green_logi.mod" type="model">
+			</ref>
+            			
+            <ref name="green_logi_20.dat" type="data">
+			</ref>
+            		
+        </config>
+        		
+        <config default="true" name="10_config" category="opl">
+            			
+            <ref name="green_logi.mod" type="model">
+			</ref>
+            			
+            <ref name="green_logi_10.dat" type="data">
+			</ref>
+            		
+        </config>
+        		
+        <config default="false" name="50_config" category="opl">
+            			
+            <ref name="green_logi_50.dat" type="data">
+			</ref>
+            			
+            <ref name="green_logi.mod" type="model">
+			</ref>
+            		
+        </config>
+        		
+        <config default="false" name="100_config" category="opl">
+            			
+            <ref name="green_logi_100.dat" type="data">
+			</ref>
+            			
+            <ref name="green_logi_sp.mod" type="model">
+			</ref>
+            		
+        </config>
+        		
+        <config default="false" name="20_d" category="opl">
+            			
+            <ref name="green_logi_d20.dat" type="data">
+			</ref>
+            			
+            <ref name="green_logi.mod" type="model">
+			</ref>
+            		
+        </config>
+        		
+        <config default="false" name="50_d" category="opl">
+            			
+            <ref name="green_logi.mod" type="model">
+			</ref>
+            			
+            <ref name="green_logi_d50.dat" type="data">
+			</ref>
+            		
+        </config>
+        		
+        <config default="false" name="100_d" category="opl">
+            			
+            <ref name="green_logi_d100.dat" type="data">
+			</ref>
+            			
+            <ref name="green_logi_sp.mod" type="model">
+			</ref>
+            		
+        </config>
+        		
+        <config default="false" name="10_d" category="opl">
+            			
+            <ref name="green_logi.mod" type="model">
+			</ref>
+            			
+            <ref name="green_logi_10d.dat" type="data">
+			</ref>
+            		
+        </config>
+        	
+    </configs>
+    	
+
+</project>

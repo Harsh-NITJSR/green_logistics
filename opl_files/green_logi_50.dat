@@ -1,0 +1,20 @@
+/*********************************************
+ * OPL 22.2.0.0 Data
+ * Author: HARSH
+ * Creation Date: 25-Dec-2026 at 12:37:42 pm
+ *********************************************/
+n = 50;
+nDiesel = 3;
+nEV = 3;          // mixed fleet run: change to 2
+maxUsed = 3;
+shiftEnd = 480;
+
+capD = 900;       capE = 600;
+fixD = 1045;      fixE = 1319;
+kmD = 5.977;      kmE = 1.74;
+co2D = 0.156;     co2E = 0.135;
+rangeEV = 105;
+
+SheetConnection sheet("orders.xlsx");
+Orders from SheetRead(sheet, "'Orders'!A2:G102");
+Arcs from SheetRead(sheet, "'Matrix'!A2:D10202");
