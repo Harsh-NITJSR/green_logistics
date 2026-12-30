@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ranchi Delivery Route Optimisation — 100% Power BI Native Blueprint</title>
+
+  <!-- Segoe UI / Inter fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['"Segoe UI"', 'Inter', 'system-ui', 'sans-serif'] },
+            colors: {
+              navy: '#0F172A',
+              pbiCanvas: '#F4F6F9',
+              tealHead: '#064959',
+              mixedTeal: '#0F766E',
+              dieselOrange: '#E67E22',
+              roseAlert: '#E11D48'
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      background-color: #E2E8F0;
+      color: #1E293B;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Power BI 1280px Canvas Frame */
+    .pbi-canvas {
+      max-width: 1280px;
+      margin: 20px auto;
+      background-color: #F4F6F9;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.14);
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    /* Header Section matching screenshot */
+    .pbi-header-wrap {
+      padding: 12px 12px 0 12px;
+    }
+
+    .pbi-header-shell {
+      background-color: #064959;
+      border: 1px solid #C88A2E;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(6, 73, 89, 0.25);
+      color: #FFFFFF;
+      padding: 16px 20px;
+    }
+
+    .pbi-header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .pbi-glow-box {
+      background-color: #064959;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 12px;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.42);
+      padding: 14px 20px;
+      max-width: 560px;
+    }
+
+    .pbi-glow-box h1 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.2;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: #FFFFFF;
+    }
+
+    .pbi-glow-box p {
+      margin: 6px 0 0 0;
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .pbi-slicers-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .pbi-slicer-box {
+      background-color: #064959;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      border-radius: 10px;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.42);
+      padding: 10px 14px;
+    }
+
+    .pbi-slicer-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 7px;
+      line-height: 1;
+    }
+
+    .pbi-slicer-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sr-only-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Single-Select Button Slicer (Radio) */
+    .pbi-btn-slicer {
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      display: inline-flex;
+    }
+
+    .pbi-btn-slicer .slicer-tile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      background-color: transparent;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.25;
+      transition: all 0.15s ease;
+    }
+
+    .pbi-btn-slicer:hover .slicer-tile {
+      background-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .pbi-btn-slicer input:checked + .slicer-tile {
+      background-color: #FFFFFF;
+      border-color: #FFFFFF;
+      color: #064959;
+      font-weight: 600;
+    }
+
+    .pbi-btn-slicer input:focus-visible + .slicer-tile {
+      outline: 2px solid #FDE68A;
+      outline-offset: 2px;
+    }
+
+    .pbi-reset-btn {
+      background-color: #FFFFFF;
+      color: #0F2D37;
+      border: 1px solid #FFFFFF;
+      border-radius: 9999px;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.55);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 20px;
+      min-width: 122px;
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .pbi-reset-btn:hover {
+      background-color: #F0FDF9;
+    }
+
+    /* Native Power BI Visual Card */
+    .pbi-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Layout helpers */
+    .pbi-main {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .charts-3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .charts-2-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-3-grid, .charts-2-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    .depot-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      background: #DC2626;
+      border: 3px solid #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.45);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    /* Clickable cross-filter row in Vehicle Table */
+    tr.veh-row { cursor: pointer; transition: background-color 0.15s; }
+    tr.veh-row:hover { background-color: #F1F5F9; }
+    tr.veh-row.selected-row { background-color: #E6F4F1 !important; outline: 1px solid #0F766E; }
+  </style>
+</head>
+<body>
+
+  <!-- Power BI 1280px Scrollable Report Page -->
+  <div class="pbi-canvas">
+
+    <!-- =================================================================== -->
+    <!-- ROW 1: HEADER & SINGLE-SELECT BUTTON SLICERS                        -->
+    <!-- =================================================================== -->
+    <div class="pbi-header-wrap">
+      <header class="pbi-header-shell">
+        <div class="pbi-header-inner">
+          <!-- Title Box -->
+          <div class="pbi-glow-box">
+            <h1>Ranchi Delivery Route Optimisation</h1>
+            <p>Diesel vs. Mixed (EV + Diesel) Fleet Performance • Depot: Ranchi (23.3441°N, 85.3096°E)</p>
+          </div>
+
+          <!-- Single-Select Slicers + Reset Button -->
+          <div class="pbi-slicers-row">
+            <!-- Slicer 1: Customers (Single Select) -->
+            <div class="pbi-slicer-box">
+              <div class="pbi-slicer-title">Customers</div>
+              <div class="pbi-slicer-group" role="radiogroup" aria-label="Customers">
+                <label class="pbi-btn-slicer">
+                  <input type="radio" name="customers" class="sr-only-input cust-radio" value="10" />
+                  <span class="slicer-tile">10</span>
+                </label>
+                <label class="pbi-btn-slicer">
+                  <input type="radio" name="customers" class="sr-only-input cust-radio" value="20" checked />
+                  <span class="slicer-tile">20</span>
+                </label>
+                <label class="pbi-btn-slicer">
+                  <input type="radio" name="customers" class="sr-only-input cust-radio" value="50" />
+                  <span class="slicer-tile">50</span>
+                </label>
+                <label class="pbi-btn-slicer">
+                  <input type="radio" name="customers" class="sr-only-input cust-radio" value="100" />
+                  <span class="slicer-tile">100</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Slicer 2: Scenario (Single Select) -->
+            <div class="pbi-slicer-box">
+              <div class="pbi-slicer-title">Scenario</div>
+              <div class="pbi-slicer-group" role="radiogroup" aria-label="Scenario">
+                <label class="pbi-btn-slicer">
+                  <input type="radio" name="scenario" class="sr-only-input scen-radio" value="Diesel" checked />
+                  <span class="slicer-tile">Diesel</span>
+                </label>
+                <label class="pbi-btn-slicer">
+                  <input type="radio" name="scenario" class="sr-only-input scen-radio" value="Mixed" />
+                  <span class="slicer-tile">Mixed</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Reset slicers Button -->
+            <button id="clearSlicersBtn" type="button" class="pbi-reset-btn">
+              Reset slicers
+            </button>
+          </div>
+        </div>
+      </header>
+    </div>
+
+    <main class="pbi-main">
+
+      <!-- =================================================================== -->
+      <!-- ROW 2: KPI CARDS                                                    -->
+      <!-- =================================================================== -->
+      <section>
+        <div class="flex items-center justify-between mb-2.5" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <h2 class="text-sm font-bold uppercase tracking-wide text-[#0F4C5C]" style="margin:0;font-size:13px;font-weight:700;color:#0F4C5C;text-transform:uppercase;">
+            Selected Run Summary
+          </h2>
+          <span id="kpiScopeSubtitle" class="text-xs text-slate-500 font-medium" style="font-size:12px;color:#64748B;">
+            Selected: 20 Customers • Diesel
+          </span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="pbi-card p-4 border-t-4 border-t-[#0F4C5C]" style="padding:16px;border-top:4px solid #0F4C5C;">
+            <div class="text-xs font-semibold text-slate-500" style="font-size:12px;font-weight:600;color:#64748B;">Total Cost (₹)</div>
+            <div id="kpiTotalCost" class="text-2xl font-bold text-[#0F4C5C] mt-1.5" style="font-size:24px;font-weight:700;color:#0F4C5C;margin-top:6px;">₹0</div>
+            <div id="kpiCostRef" class="text-[11px] text-slate-500 mt-1 border-t border-slate-100 pt-1" style="font-size:11px;color:#64748B;margin-top:6px;padding-top:6px;border-top:1px solid #F1F5F9;">Mixed saves ₹0 vs Diesel</div>
+          </div>
+
+          <div class="pbi-card p-4 border-t-4 border-t-[#0F766E]" style="padding:16px;border-top:4px solid #0F766E;">
+            <div class="text-xs font-semibold text-slate-500" style="font-size:12px;font-weight:600;color:#64748B;">Total Km</div>
+            <div id="kpiTotalKm" class="text-2xl font-bold text-[#0F4C5C] mt-1.5" style="font-size:24px;font-weight:700;color:#0F4C5C;margin-top:6px;">0 km</div>
+            <div id="kpiKmRef" class="text-[11px] text-slate-500 mt-1 border-t border-slate-100 pt-1" style="font-size:11px;color:#64748B;margin-top:6px;padding-top:6px;border-top:1px solid #F1F5F9;">Mixed saves 0.0 km vs Diesel</div>
+          </div>
+
+          <div class="pbi-card p-4 border-t-4 border-t-[#0F766E]" style="padding:16px;border-top:4px solid #0F766E;">
+            <div class="text-xs font-semibold text-slate-500" style="font-size:12px;font-weight:600;color:#64748B;">Total CO₂ (kg)</div>
+            <div id="kpiTotalCo2" class="text-2xl font-bold text-[#0F4C5C] mt-1.5" style="font-size:24px;font-weight:700;color:#0F4C5C;margin-top:6px;">0 kg</div>
+            <div id="kpiCo2Ref" class="text-[11px] text-slate-500 mt-1 border-t border-slate-100 pt-1" style="font-size:11px;color:#64748B;margin-top:6px;padding-top:6px;border-top:1px solid #F1F5F9;">Mixed cuts 0.0 kg CO₂ vs Diesel</div>
+          </div>
+
+          <div class="pbi-card p-4 border-t-4 border-t-[#E67E22]" style="padding:16px;border-top:4px solid #E67E22;">
+            <div class="text-xs font-semibold text-slate-500" style="font-size:12px;font-weight:600;color:#64748B;">Total Vehicles</div>
+            <div id="kpiTotalVeh" class="text-2xl font-bold text-[#0F4C5C] mt-1.5" style="font-size:24px;font-weight:700;color:#0F4C5C;margin-top:6px;">0</div>
+            <div id="kpiUtilRef" class="text-[11px] text-slate-500 mt-1 border-t border-slate-100 pt-1" style="font-size:11px;color:#64748B;margin-top:6px;padding-top:6px;border-top:1px solid #F1F5F9;">Deduplicated Util: 0%</div>
+          </div>
+
+          <div class="pbi-card p-4 border-t-4 border-t-[#E67E22]" style="padding:16px;border-top:4px solid #E67E22;">
+            <div class="text-xs font-semibold text-slate-500" style="font-size:12px;font-weight:600;color:#64748B;">Optimality Gap %</div>
+            <div id="kpiAvgGap" class="text-2xl font-bold text-[#0F4C5C] mt-1.5" style="font-size:24px;font-weight:700;color:#0F4C5C;margin-top:6px;">0.00%</div>
+            <div class="text-[11px] text-slate-500 mt-1 border-t border-slate-100 pt-1" style="font-size:11px;color:#64748B;margin-top:6px;padding-top:6px;border-top:1px solid #F1F5F9;">Lower = closer to optimum</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ROW 3: ROUTE MAP (CLEAN — NO TEXT BAR ABOVE MAP)                    -->
+      <!-- =================================================================== -->
+      <section class="pbi-card overflow-hidden">
+        <div class="relative w-full" style="position:relative;width:100%;height:500px;">
+          <div id="ranchiMap" style="width:100%;height:100%;z-index:10;"></div>
+
+          <!-- Dynamic Per-Vehicle Map Legend -->
+          <div id="mapLegendBox" style="position:absolute;bottom:12px;left:12px;z-index:400;background:rgba(255,255,255,0.96);border:1px solid #CBD5E1;border-radius:8px;padding:9px 13px;box-shadow:0 3px 10px rgba(15,23,42,0.14);font-size:11.5px;line-height:1.65;min-width:175px;"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ROW 4: 3 CLUSTERED COLUMN CHARTS (COST, CO2, KM)                    -->
+      <!-- =================================================================== -->
+      <section class="charts-3-grid">
+        <div class="pbi-card p-4" style="padding:16px;">
+          <h3 class="text-xs font-bold text-[#0F4C5C] mb-1" style="margin:0 0 4px 0;font-size:12px;font-weight:700;color:#0F4C5C;">Total Cost (₹) by Customers &amp; Scenario</h3>
+          <p class="text-[11px] text-slate-500 mb-3" style="margin:0 0 12px 0;font-size:11px;color:#64748B;">Clustered Column Chart • Selected run highlighted</p>
+          <div style="position:relative;height:256px;"><canvas id="costChart"></canvas></div>
+        </div>
+
+        <div class="pbi-card p-4" style="padding:16px;">
+          <h3 class="text-xs font-bold text-[#0F4C5C] mb-1" style="margin:0 0 4px 0;font-size:12px;font-weight:700;color:#0F4C5C;">CO₂ Emissions (kg) by Customers &amp; Scenario</h3>
+          <p class="text-[11px] text-slate-500 mb-3" style="margin:0 0 12px 0;font-size:11px;color:#64748B;">Clustered Column Chart • Selected run highlighted</p>
+          <div style="position:relative;height:256px;"><canvas id="co2Chart"></canvas></div>
+        </div>
+
+        <div class="pbi-card p-4" style="padding:16px;">
+          <h3 class="text-xs font-bold text-[#0F4C5C] mb-1" style="margin:0 0 4px 0;font-size:12px;font-weight:700;color:#0F4C5C;">Distance (km) by Customers &amp; Scenario</h3>
+          <p class="text-[11px] text-slate-500 mb-3" style="margin:0 0 12px 0;font-size:11px;color:#64748B;">Clustered Column Chart • Selected run highlighted</p>
+          <div style="position:relative;height:256px;"><canvas id="kmChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ROW 5: STACKED COLUMN (FIXED VS FUEL) + LINE CHART (GAP %)          -->
+      <!-- =================================================================== -->
+      <section class="charts-2-grid">
+        <div class="pbi-card p-4" style="padding:16px;">
+          <h3 class="text-xs font-bold text-[#0F4C5C] mb-1" style="margin:0 0 4px 0;font-size:12px;font-weight:700;color:#0F4C5C;">Cost Breakdown: Fixed Cost vs. Fuel Cost (₹)</h3>
+          <p class="text-[11px] text-slate-500 mb-3" style="margin:0 0 12px 0;font-size:11px;color:#64748B;">Stacked Column Chart by Run_ID • Selected run highlighted</p>
+          <div style="position:relative;height:256px;"><canvas id="fixedFuelChart"></canvas></div>
+        </div>
+
+        <div class="pbi-card p-4" style="padding:16px;">
+          <h3 class="text-xs font-bold text-[#0F4C5C] mb-1" style="margin:0 0 4px 0;font-size:12px;font-weight:700;color:#0F4C5C;">Optimality Gap % by Customers &amp; Scenario</h3>
+          <p class="text-[11px] text-slate-500 mb-3" style="margin:0 0 12px 0;font-size:11px;color:#64748B;">Line Chart • Selected run highlighted</p>
+          <div style="position:relative;height:256px;"><canvas id="gapChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- ROW 6: TABLES (VEHICLE TABLE + STOP-BY-STOP SCHEDULE TABLE)         -->
+      <!-- =================================================================== -->
+      <section class="charts-2-grid">
+        <!-- Vehicle Summary Table -->
+        <div class="pbi-card overflow-hidden" style="display:flex;flex-direction:column;">
+          <div style="padding:12px 16px;border-bottom:1px solid #E2E8F0;background:#F8FAFC;">
+            <h3 style="margin:0;font-size:12px;font-weight:700;color:#0F4C5C;">Vehicle Utilisation &amp; Distance</h3>
+            <p style="margin:2px 0 0 0;font-size:11px;color:#64748B;">Click any row to cross-filter the Stop-by-Stop table (click again to clear)</p>
+          </div>
+          <div style="overflow:auto;max-height:360px;">
+            <table style="width:100%;text-align:left;border-collapse:collapse;font-size:12px;">
+              <thead style="background:#0F4C5C;color:#FFFFFF;position:sticky;top:0;z-index:10;">
+                <tr>
+                  <th style="padding:8px 12px;">Run</th>
+                  <th style="padding:8px;">Veh</th>
+                  <th style="padding:8px;">Type</th>
+                  <th style="padding:8px;text-align:right;">Load (kg)</th>
+                  <th style="padding:8px;text-align:right;">Cap (kg)</th>
+                  <th style="padding:8px 12px;width:128px;">Util %</th>
+                  <th style="padding:8px 12px;text-align:right;">Route km</th>
+                </tr>
+              </thead>
+              <tbody id="vehicleTableBody"></tbody>
+              <tfoot id="vehicleTableFoot" style="background:#E6F4F1;color:#0F4C5C;font-weight:700;border-top:2px solid #0F4C5C;"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Stop-by-Stop Delivery Schedule Table -->
+        <div class="pbi-card overflow-hidden" style="display:flex;flex-direction:column;">
+          <div style="padding:12px 16px;border-bottom:1px solid #E2E8F0;background:#F8FAFC;">
+            <h3 style="margin:0;font-size:12px;font-weight:700;color:#0F4C5C;">Stop-by-Stop Delivery Schedule</h3>
+            <p id="stopTableSub" style="margin:2px 0 0 0;font-size:11px;color:#64748B;">Sorted by Vehicle, Stop # • Shift: 8:00 AM – 4:00 PM</p>
+          </div>
+          <div style="overflow:auto;max-height:360px;">
+            <table style="width:100%;text-align:left;border-collapse:collapse;font-size:12px;">
+              <thead style="background:#0F4C5C;color:#FFFFFF;position:sticky;top:0;z-index:10;">
+                <tr>
+                  <th style="padding:8px 10px;">Veh</th>
+                  <th style="padding:8px;">Stop</th>
+                  <th style="padding:8px;">ID</th>
+                  <th style="padding:8px;">Arrival</th>
+                  <th style="padding:8px;">Time Slot</th>
+                  <th style="padding:8px;text-align:right;">Wt (kg)</th>
+                  <th style="padding:8px 10px;">Period</th>
+                </tr>
+              </thead>
+              <tbody id="stopTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const RESULTS_DATA = [{"Customers": 10, "Scenario": "Diesel", "Cost": 1429.62, "Fixed_cost": 1045.0, "Fuel_cost": 384.62, "Km": 64.35, "CO2_kg": 10.04, "Vehicles": 1, "Gap_pct": 0.0}, {"Customers": 10, "Scenario": "Mixed", "Cost": 1429.62, "Fixed_cost": 1045.0, "Fuel_cost": 384.62, "Km": 64.35, "CO2_kg": 10.04, "Vehicles": 1, "Gap_pct": 0.01}, {"Customers": 20, "Scenario": "Diesel", "Cost": 1607.26, "Fixed_cost": 1045.0, "Fuel_cost": 562.26, "Km": 94.07, "CO2_kg": 14.67, "Vehicles": 1, "Gap_pct": 0.01}, {"Customers": 20, "Scenario": "Mixed", "Cost": 1482.68, "Fixed_cost": 1319.0, "Fuel_cost": 163.68, "Km": 94.07, "CO2_kg": 12.7, "Vehicles": 1, "Gap_pct": 0.01}, {"Customers": 50, "Scenario": "Diesel", "Cost": 2945.19, "Fixed_cost": 2090.0, "Fuel_cost": 855.19, "Km": 143.08, "CO2_kg": 22.32, "Vehicles": 2, "Gap_pct": 4.1}, {"Customers": 50, "Scenario": "Mixed", "Cost": 2929.01, "Fixed_cost": 2364.0, "Fuel_cost": 565.01, "Km": 166.1, "CO2_kg": 23.79, "Vehicles": 2, "Gap_pct": 6.58}, {"Customers": 100, "Scenario": "Diesel", "Cost": 4776.1, "Fixed_cost": 3135.0, "Fuel_cost": 1641.1, "Km": 274.57, "CO2_kg": 42.83, "Vehicles": 3, "Gap_pct": 13.3}, {"Customers": 100, "Scenario": "Mixed", "Cost": 4725.72, "Fixed_cost": 3135.0, "Fuel_cost": 1590.72, "Km": 266.14, "CO2_kg": 41.52, "Vehicles": 3, "Gap_pct": 18.39}];
+    const ORDERS_DATA = {"0": [23.3441, 85.3096, 0, 0, 480, 0, "Depot"], "1": [23.35316, 85.29726, 22, 0, 240, 5, "Morning"], "2": [23.37586, 85.28345, 7, 0, 240, 5, "Morning"], "3": [23.36847, 85.26335, 35, 0, 480, 5, "Full day"], "4": [23.33384, 85.27763, 14, 0, 240, 5, "Morning"], "5": [23.30426, 85.31168, 28, 240, 480, 5, "Afternoon"], "6": [23.37972, 85.34882, 23, 240, 480, 5, "Afternoon"], "7": [23.31147, 85.28008, 39, 0, 240, 5, "Morning"], "8": [23.36411, 85.28497, 10, 240, 480, 5, "Afternoon"], "9": [23.30451, 85.28569, 34, 0, 480, 5, "Full day"], "10": [23.29999, 85.28316, 34, 0, 480, 5, "Full day"], "11": [23.34205, 85.26367, 35, 0, 240, 5, "Morning"], "12": [23.33993, 85.35189, 10, 0, 240, 5, "Morning"], "13": [23.35382, 85.36403, 31, 0, 240, 5, "Morning"], "14": [23.32673, 85.34915, 30, 0, 480, 5, "Full day"], "15": [23.38939, 85.32423, 16, 0, 480, 5, "Full day"], "16": [23.37925, 85.27132, 26, 0, 240, 5, "Morning"], "17": [23.39105, 85.33514, 5, 240, 480, 5, "Afternoon"], "18": [23.36274, 85.3318, 26, 240, 480, 5, "Afternoon"], "19": [23.32483, 85.31671, 30, 0, 240, 5, "Morning"], "20": [23.33648, 85.25145, 16, 0, 240, 5, "Morning"], "21": [23.34383, 85.34007, 29, 240, 480, 5, "Afternoon"], "22": [23.3032, 85.3097, 11, 0, 480, 5, "Full day"], "23": [23.34038, 85.32142, 39, 240, 480, 5, "Afternoon"], "24": [23.39082, 85.32589, 11, 0, 480, 5, "Full day"], "25": [23.35362, 85.35881, 22, 0, 240, 5, "Morning"], "26": [23.30327, 85.30215, 12, 0, 240, 5, "Morning"], "27": [23.3716, 85.3262, 38, 240, 480, 5, "Afternoon"], "28": [23.35768, 85.28584, 20, 0, 240, 5, "Morning"], "29": [23.32152, 85.27889, 34, 0, 480, 5, "Full day"], "30": [23.31102, 85.2968, 14, 0, 480, 5, "Full day"], "31": [23.34185, 85.27604, 6, 0, 480, 5, "Full day"], "32": [23.33394, 85.3625, 28, 240, 480, 5, "Afternoon"], "33": [23.35893, 85.26829, 24, 240, 480, 5, "Afternoon"], "34": [23.39097, 85.28462, 39, 0, 240, 5, "Morning"], "35": [23.3605, 85.28106, 38, 0, 480, 5, "Full day"], "36": [23.31874, 85.35261, 6, 0, 480, 5, "Full day"], "37": [23.33146, 85.27351, 5, 240, 480, 5, "Afternoon"], "38": [23.38886, 85.3119, 25, 0, 240, 5, "Morning"], "39": [23.38678, 85.30331, 40, 0, 240, 5, "Morning"], "40": [23.31044, 85.29179, 33, 0, 240, 5, "Morning"], "41": [23.37338, 85.31944, 26, 0, 240, 5, "Morning"], "42": [23.35915, 85.29602, 28, 0, 240, 5, "Morning"], "43": [23.30685, 85.29595, 27, 240, 480, 5, "Afternoon"], "44": [23.38217, 85.33561, 37, 240, 480, 5, "Afternoon"], "45": [23.34008, 85.26767, 25, 240, 480, 5, "Afternoon"], "46": [23.35612, 85.26876, 16, 0, 240, 5, "Morning"], "47": [23.34038, 85.33076, 27, 0, 240, 5, "Morning"], "48": [23.33473, 85.26234, 24, 240, 480, 5, "Afternoon"], "49": [23.36252, 85.30491, 29, 240, 480, 5, "Afternoon"], "50": [23.34011, 85.34605, 16, 240, 480, 5, "Afternoon"], "51": [23.34462, 85.33983, 28, 240, 480, 5, "Afternoon"], "52": [23.34104, 85.31701, 21, 240, 480, 5, "Afternoon"], "53": [23.31756, 85.35788, 34, 0, 480, 5, "Full day"], "54": [23.29786, 85.2957, 35, 0, 240, 5, "Morning"], "55": [23.30561, 85.2888, 18, 240, 480, 5, "Afternoon"], "56": [23.3123, 85.32779, 15, 0, 240, 5, "Morning"], "57": [23.34957, 85.29771, 8, 0, 240, 5, "Morning"], "58": [23.34625, 85.34504, 39, 240, 480, 5, "Afternoon"], "59": [23.35235, 85.25745, 24, 0, 240, 5, "Morning"], "60": [23.32362, 85.28227, 13, 0, 480, 5, "Full day"], "61": [23.34569, 85.26854, 14, 0, 240, 5, "Morning"], "62": [23.31178, 85.32696, 8, 240, 480, 5, "Afternoon"], "63": [23.30402, 85.30889, 40, 0, 240, 5, "Morning"], "64": [23.36469, 85.30062, 7, 0, 480, 5, "Full day"], "65": [23.33811, 85.33445, 12, 240, 480, 5, "Afternoon"], "66": [23.36477, 85.28378, 10, 240, 480, 5, "Afternoon"], "67": [23.32775, 85.29096, 27, 240, 480, 5, "Afternoon"], "68": [23.32079, 85.28871, 29, 240, 480, 5, "Afternoon"], "69": [23.38288, 85.30783, 11, 0, 480, 5, "Full day"], "70": [23.35538, 85.28058, 20, 0, 480, 5, "Full day"], "71": [23.3767, 85.26402, 13, 240, 480, 5, "Afternoon"], "72": [23.33606, 85.30306, 24, 240, 480, 5, "Afternoon"], "73": [23.35714, 85.27338, 11, 0, 240, 5, "Morning"], "74": [23.32826, 85.35114, 8, 0, 240, 5, "Morning"], "75": [23.32903, 85.2673, 27, 0, 480, 5, "Full day"], "76": [23.35166, 85.34555, 24, 0, 480, 5, "Full day"], "77": [23.38651, 85.32475, 23, 0, 480, 5, "Full day"], "78": [23.37552, 85.28425, 36, 0, 480, 5, "Full day"], "79": [23.37305, 85.31907, 30, 0, 240, 5, "Morning"], "80": [23.35132, 85.30226, 29, 240, 480, 5, "Afternoon"], "81": [23.37871, 85.26918, 16, 0, 240, 5, "Morning"], "82": [23.29625, 85.32011, 19, 240, 480, 5, "Afternoon"], "83": [23.32088, 85.29798, 8, 0, 240, 5, "Morning"], "84": [23.35322, 85.36296, 14, 0, 240, 5, "Morning"], "85": [23.3534, 85.35364, 18, 0, 480, 5, "Full day"], "86": [23.34107, 85.29443, 25, 0, 480, 5, "Full day"], "87": [23.3183, 85.32774, 29, 240, 480, 5, "Afternoon"], "88": [23.35983, 85.36523, 5, 240, 480, 5, "Afternoon"], "89": [23.29511, 85.28628, 18, 240, 480, 5, "Afternoon"], "90": [23.30654, 85.3055, 30, 240, 480, 5, "Afternoon"], "91": [23.31877, 85.34102, 15, 0, 480, 5, "Full day"], "92": [23.39582, 85.29254, 36, 240, 480, 5, "Afternoon"], "93": [23.32301, 85.28541, 10, 0, 480, 5, "Full day"], "94": [23.3294, 85.34604, 39, 240, 480, 5, "Afternoon"], "95": [23.37707, 85.33971, 7, 240, 480, 5, "Afternoon"], "96": [23.38804, 85.28709, 6, 0, 480, 5, "Full day"], "97": [23.33733, 85.33885, 33, 0, 240, 5, "Morning"], "98": [23.30967, 85.34702, 23, 0, 240, 5, "Morning"], "99": [23.35704, 85.27353, 32, 0, 240, 5, "Morning"], "100": [23.35528, 85.32759, 23, 240, 480, 5, "Afternoon"]};
+    const ROUTES_DATA = [{"c": 10, "s": "Diesel", "v": 1, "t": "Diesel", "load": 246, "cap": 900, "km": 64.35, "stops": [[0, 0, 0.0], [1, 1, 8.0], [2, 10, 22.9], [3, 9, 30.3], [4, 7, 38.3], [5, 4, 50.8], [6, 3, 71.1], [7, 2, 84.5], [8, 8, 240.0], [9, 6, 259.2], [10, 5, 279.4], [11, 0, null]]}, {"c": 10, "s": "Mixed", "v": 1, "t": "Diesel", "load": 246, "cap": 900, "km": 64.35, "stops": [[0, 0, 0.0], [1, 1, 8.0], [2, 10, 22.9], [3, 9, 30.3], [4, 7, 38.3], [5, 4, 50.8], [6, 3, 71.1], [7, 2, 240.0], [8, 8, 251.9], [9, 6, 271.1], [10, 5, 291.3], [11, 0, null]]}, {"c": 20, "s": "Diesel", "v": 1, "t": "Diesel", "load": 471, "cap": 900, "km": 94.07, "stops": [[0, 0, 0.0], [1, 19, 6.1], [2, 14, 20.3], [3, 12, 31.3], [4, 13, 43.0], [5, 2, 58.3], [6, 16, 70.0], [7, 3, 85.2], [8, 1, 99.6], [9, 4, 113.5], [10, 11, 124.5], [11, 20, 135.2], [12, 7, 146.4], [13, 9, 154.6], [14, 10, 162.0], [15, 5, 240.0], [16, 8, 260.3], [17, 15, 437.2], [18, 17, 446.1], [19, 6, 456.9], [20, 18, 467.2], [21, 0, null]]}, {"c": 20, "s": "Mixed", "v": 4, "t": "EV", "load": 471, "cap": 600, "km": 94.07, "stops": [[0, 0, 0.0], [1, 19, 6.1], [2, 14, 20.3], [3, 12, 31.3], [4, 13, 43.0], [5, 2, 58.3], [6, 16, 70.0], [7, 3, 85.2], [8, 1, 193.2], [9, 4, 207.1], [10, 11, 218.1], [11, 20, 228.8], [12, 7, 240.0], [13, 9, 248.2], [14, 10, 255.6], [15, 5, 268.8], [16, 8, 289.1], [17, 15, 306.5], [18, 17, 315.4], [19, 6, 326.2], [20, 18, 336.5], [21, 0, null]]}, {"c": 50, "s": "Diesel", "v": 1, "t": "Diesel", "load": 463, "cap": 900, "km": 58.85, "stops": [[0, 0, 0.0], [1, 19, 6.1], [2, 30, 16.7], [3, 26, 196.0], [4, 40, 204.4], [5, 7, 212.3], [6, 29, 222.3], [7, 4, 232.8], [8, 37, 240.0], [9, 10, 253.3], [10, 9, 260.7], [11, 43, 267.9], [12, 22, 281.9], [13, 5, 289.3], [14, 36, 310.9], [15, 32, 323.9], [16, 14, 331.9], [17, 50, 342.2], [18, 21, 350.7], [19, 23, 362.4], [20, 0, null]]}, {"c": 50, "s": "Diesel", "v": 2, "t": "Diesel", "load": 737, "cap": 900, "km": 84.23, "stops": [[0, 0, 0.0], [1, 47, 64.2], [2, 12, 75.7], [3, 25, 86.7], [4, 13, 93.7], [5, 41, 105.1], [6, 38, 113.6], [7, 39, 123.7], [8, 2, 134.2], [9, 34, 144.7], [10, 16, 156.2], [11, 3, 171.4], [12, 46, 182.1], [13, 28, 190.4], [14, 42, 200.6], [15, 1, 209.4], [16, 31, 220.8], [17, 11, 229.3], [18, 20, 240.0], [19, 48, 249.2], [20, 45, 259.6], [21, 33, 271.8], [22, 35, 280.6], [23, 8, 289.0], [24, 49, 301.3], [25, 15, 313.4], [26, 24, 318.9], [27, 17, 328.3], [28, 44, 337.4], [29, 6, 347.2], [30, 18, 357.5], [31, 27, 365.3], [32, 0, null]]}, {"c": 50, "s": "Mixed", "v": 1, "t": "Diesel", "load": 606, "cap": 900, "km": 65.14, "stops": [[0, 0, 0.0], [1, 1, 8.0], [2, 42, 165.0], [3, 28, 175.2], [4, 35, 182.5], [5, 29, 200.0], [6, 7, 210.4], [7, 40, 218.6], [8, 30, 225.4], [9, 26, 233.4], [10, 43, 240.0], [11, 10, 247.5], [12, 9, 254.9], [13, 27, 271.5], [14, 17, 280.3], [15, 44, 289.4], [16, 6, 299.2], [17, 21, 314.8], [18, 14, 327.3], [19, 32, 335.2], [20, 50, 345.6], [21, 18, 358.3], [22, 23, 367.9], [23, 0, null]]}, {"c": 50, "s": "Mixed", "v": 4, "t": "EV", "load": 594, "cap": 600, "km": 100.96, "stops": [[0, 0, 0.0], [1, 19, 6.1], [2, 47, 17.2], [3, 36, 34.8], [4, 12, 53.6], [5, 25, 64.6], [6, 13, 71.6], [7, 41, 83.0], [8, 39, 93.4], [9, 24, 105.4], [10, 15, 110.9], [11, 38, 119.2], [12, 2, 130.8], [13, 34, 141.3], [14, 16, 152.8], [15, 3, 168.0], [16, 46, 198.2], [17, 20, 211.0], [18, 11, 221.8], [19, 4, 232.8], [20, 37, 240.0], [21, 31, 247.2], [22, 45, 255.4], [23, 48, 265.8], [24, 33, 283.4], [25, 8, 294.3], [26, 49, 306.6], [27, 5, 324.1], [28, 22, 331.5], [29, 0, null]]}, {"c": 100, "s": "Diesel", "v": 1, "t": "Diesel", "load": 899, "cap": 900, "km": 71.17, "stops": [[0, 0, 0.0], [1, 47, 5.6], [2, 97, 13.3], [3, 74, 21.9], [4, 14, 27.1], [5, 12, 38.1], [6, 85, 48.4], [7, 25, 56.4], [8, 13, 63.4], [9, 84, 69.1], [10, 76, 79.3], [11, 41, 90.7], [12, 79, 96.1], [13, 69, 104.9], [14, 39, 115.6], [15, 34, 127.0], [16, 96, 133.7], [17, 16, 144.8], [18, 2, 156.9], [19, 78, 164.4], [20, 28, 176.5], [21, 70, 183.2], [22, 35, 189.9], [23, 99, 197.4], [24, 73, 202.4], [25, 46, 208.5], [26, 61, 217.1], [27, 11, 224.1], [28, 31, 232.5], [29, 4, 240.0], [30, 37, 247.2], [31, 60, 255.0], [32, 93, 260.8], [33, 29, 269.1], [34, 68, 277.9], [35, 67, 285.5], [36, 86, 297.5], [37, 72, 307.2], [38, 52, 317.0], [39, 23, 323.1], [40, 65, 331.3], [41, 50, 341.4], [42, 0, null]]}, {"c": 100, "s": "Diesel", "v": 2, "t": "Diesel", "load": 899, "cap": 900, "km": 110.22, "stops": [[0, 0, 0.0], [1, 19, 6.1], [2, 56, 14.9], [3, 98, 23.8], [4, 91, 34.0], [5, 53, 45.6], [6, 36, 53.9], [7, 63, 76.2], [8, 22, 81.3], [9, 83, 92.8], [10, 30, 100.7], [11, 40, 107.1], [12, 7, 115.0], [13, 9, 123.2], [14, 10, 130.6], [15, 54, 138.3], [16, 26, 145.6], [17, 57, 159.5], [18, 1, 166.1], [19, 42, 174.9], [20, 64, 184.6], [21, 38, 196.9], [22, 15, 205.5], [23, 24, 211.0], [24, 77, 217.5], [25, 3, 235.1], [26, 33, 246.7], [27, 8, 257.6], [28, 66, 262.7], [29, 49, 274.9], [30, 80, 284.5], [31, 100, 296.2], [32, 18, 304.5], [33, 27, 312.3], [34, 17, 321.1], [35, 44, 330.2], [36, 6, 340.0], [37, 95, 348.7], [38, 88, 359.3], [39, 58, 372.3], [40, 51, 379.6], [41, 62, 396.5], [42, 0, null]]}, {"c": 100, "s": "Diesel", "v": 3, "t": "Diesel", "load": 446, "cap": 900, "km": 93.18, "stops": [[0, 0, 0.0], [1, 59, 181.2], [2, 20, 191.2], [3, 75, 202.7], [4, 81, 224.7], [5, 71, 240.0], [6, 92, 257.9], [7, 45, 284.9], [8, 48, 295.3], [9, 55, 312.9], [10, 43, 319.3], [11, 90, 326.0], [12, 89, 334.8], [13, 82, 348.8], [14, 5, 357.5], [15, 87, 372.4], [16, 21, 388.5], [17, 94, 400.9], [18, 32, 409.2], [19, 0, null]]}, {"c": 100, "s": "Mixed", "v": 1, "t": "Diesel", "load": 858, "cap": 900, "km": 63.91, "stops": [[0, 0, 0.0], [1, 47, 5.6], [2, 97, 13.3], [3, 74, 21.9], [4, 14, 27.1], [5, 12, 38.1], [6, 25, 49.1], [7, 13, 56.1], [8, 84, 61.8], [9, 85, 71.3], [10, 76, 79.0], [11, 41, 90.4], [12, 79, 95.8], [13, 69, 104.6], [14, 39, 111.8], [15, 34, 123.2], [16, 96, 129.9], [17, 16, 141.0], [18, 2, 153.1], [19, 78, 160.6], [20, 28, 172.7], [21, 35, 180.0], [22, 70, 186.7], [23, 73, 192.9], [24, 99, 197.9], [25, 46, 203.9], [26, 61, 212.5], [27, 11, 219.5], [28, 31, 227.9], [29, 4, 235.4], [30, 37, 242.6], [31, 60, 250.4], [32, 93, 256.2], [33, 29, 264.5], [34, 68, 273.3], [35, 67, 280.9], [36, 72, 292.3], [37, 52, 302.1], [38, 23, 308.2], [39, 65, 316.4], [40, 0, null]]}, {"c": 100, "s": "Mixed", "v": 2, "t": "Diesel", "load": 899, "cap": 900, "km": 111.83, "stops": [[0, 0, 0.0], [1, 19, 6.1], [2, 56, 14.9], [3, 91, 25.7], [4, 53, 37.3], [5, 36, 45.6], [6, 98, 62.4], [7, 63, 76.2], [8, 22, 81.3], [9, 83, 92.8], [10, 30, 100.7], [11, 40, 107.1], [12, 7, 115.0], [13, 9, 123.2], [14, 10, 130.6], [15, 54, 138.3], [16, 26, 145.6], [17, 57, 159.5], [18, 1, 166.1], [19, 42, 174.9], [20, 64, 184.6], [21, 38, 196.9], [22, 15, 205.5], [23, 24, 211.0], [24, 77, 217.5], [25, 3, 235.1], [26, 33, 246.7], [27, 8, 257.6], [28, 66, 262.7], [29, 49, 274.9], [30, 80, 284.5], [31, 100, 296.2], [32, 18, 304.5], [33, 27, 312.3], [34, 95, 320.8], [35, 6, 329.5], [36, 44, 339.3], [37, 17, 348.3], [38, 88, 361.6], [39, 58, 374.6], [40, 51, 381.9], [41, 62, 398.8], [42, 0, null]]}, {"c": 100, "s": "Mixed", "v": 3, "t": "Diesel", "load": 487, "cap": 900, "km": 90.4, "stops": [[0, 0, 0.0], [1, 86, 184.7], [2, 59, 199.3], [3, 20, 209.3], [4, 81, 224.7], [5, 71, 240.0], [6, 92, 257.9], [7, 45, 284.9], [8, 48, 295.3], [9, 75, 310.6], [10, 55, 328.1], [11, 43, 334.5], [12, 90, 341.2], [13, 89, 350.0], [14, 82, 364.0], [15, 5, 372.7], [16, 87, 387.6], [17, 21, 403.7], [18, 50, 412.2], [19, 94, 422.5], [20, 32, 430.8], [21, 0, null]]}];
+
+    const DEFAULT_CUSTOMER = 20;
+    const DEFAULT_SCENARIO = 'Diesel';
+    const ALL_CUSTOMERS = [10, 20, 50, 100];
+    const ALL_SCENARIOS = ['Diesel', 'Mixed'];
+    const SHIFT_START_HOUR = 8; // 0 min = 8:00 AM, 240 min = 12:00 PM, 480 min = 4:00 PM
+
+    const COLORS = {
+      Diesel: '#E67E22',
+      Mixed: '#0F766E',
+      Fixed: '#0F4C5C',
+      Fuel: '#E67E22'
+    };
+
+    // Distinct colour per individual vehicle + fuel type
+    const VEHICLE_COLORS = {
+      'Diesel-1': '#E67E22', // Orange
+      'Diesel-2': '#1E40AF', // Royal Blue
+      'Diesel-3': '#7C3AED', // Purple
+      'EV-4': '#0F766E',     // Teal
+      'EV-1': '#0D9488',
+      'EV-2': '#0284C7',
+      'EV-3': '#059669'
+    };
+    const FALLBACK_PALETTE = ['#E67E22', '#1E40AF', '#7C3AED', '#0F766E', '#DB2777', '#CA8A04'];
+
+    let selectedCustomer = DEFAULT_CUSTOMER;
+    let selectedScenario = DEFAULT_SCENARIO;
+    let crossFilterVehicleKey = null;
+
+    let mapInstance = null;
+    let mapLayerGroup = null;
+    const charts = {};
+
+    function formatINR(num) {
+      return '₹' + Math.round(num).toLocaleString('en-IN');
+    }
+
+    function minutesToClock(min) {
+      if (min === null || min === undefined || isNaN(min)) return 'Depot return';
+      const totalMins = SHIFT_START_HOUR * 60 + Math.round(min);
+      const hours24 = Math.floor(totalMins / 60) % 24;
+      const mins = totalMins % 60;
+      const period = hours24 >= 12 ? 'PM' : 'AM';
+      const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+      return `${hours12}:${String(mins).padStart(2, '0')} ${period}`;
+    }
+
+    function formatTimeWindow(startMin, endMin) {
+      return `${minutesToClock(startMin)} – ${minutesToClock(endMin)}`;
+    }
+
+    function rgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function solidLegendConfig(colorMap) {
+      return {
+        position: 'top',
+        labels: {
+          generateLabels(chart) {
+            return chart.data.datasets.map((ds, i) => ({
+              text: ds.label,
+              fillStyle: colorMap[ds.label] || '#0F4C5C',
+              strokeStyle: colorMap[ds.label] || '#0F4C5C',
+              lineWidth: 0,
+              hidden: !chart.isDatasetVisible(i),
+              datasetIndex: i
+            }));
+          }
+        }
+      };
+    }
+
+    function readSlicers() {
+      const custEl = document.querySelector('.cust-radio:checked');
+      const scenEl = document.querySelector('.scen-radio:checked');
+      selectedCustomer = custEl ? Number(custEl.value) : DEFAULT_CUSTOMER;
+      selectedScenario = scenEl ? scenEl.value : DEFAULT_SCENARIO;
+    }
+
+    function getVehicleColor(route) {
+      const key = `${route.t}-${route.v}`;
+      if (VEHICLE_COLORS[key]) return VEHICLE_COLORS[key];
+      return FALLBACK_PALETTE[(route.v - 1) % FALLBACK_PALETTE.length];
+    }
+
+    function initMap() {
+      const mapEl = document.getElementById('ranchiMap');
+      if (typeof L === 'undefined') {
+        mapEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#64748B;font-size:13px;padding:24px;text-align:center;">Map tiles require an internet connection to load Leaflet and Esri tiles.</div>';
+        return;
+      }
+      mapInstance = L.map('ranchiMap', { zoomControl: true }).setView([23.3441, 85.3096], 12);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19
+      }).addTo(mapInstance);
+      mapLayerGroup = L.layerGroup().addTo(mapInstance);
+    }
+
+    function updateKPIs() {
+      const run = RESULTS_DATA.find(r => r.Customers === selectedCustomer && r.Scenario === selectedScenario);
+      const dRow = RESULTS_DATA.find(r => r.Customers === selectedCustomer && r.Scenario === 'Diesel');
+      const mRow = RESULTS_DATA.find(r => r.Customers === selectedCustomer && r.Scenario === 'Mixed');
+
+      document.getElementById('kpiScopeSubtitle').textContent = `Selected: ${selectedCustomer} Customers • ${selectedScenario}`;
+      if (!run) return;
+
+      const costDiff = (dRow && mRow) ? (dRow.Cost - mRow.Cost) : 0;
+      const kmDiff = (dRow && mRow) ? (dRow.Km - mRow.Km) : 0;
+      const co2Diff = (dRow && mRow) ? (dRow.CO2_kg - mRow.CO2_kg) : 0;
+
+      const filtRoutes = ROUTES_DATA.filter(r => r.c === selectedCustomer && r.s === selectedScenario);
+      const sumLoad = filtRoutes.reduce((s, r) => s + r.load, 0);
+      const sumCap = filtRoutes.reduce((s, r) => s + r.cap, 0);
+      const avgUtil = sumCap > 0 ? (sumLoad / sumCap) * 100 : 0;
+
+      document.getElementById('kpiTotalCost').textContent = formatINR(run.Cost);
+      document.getElementById('kpiCostRef').textContent = costDiff >= 0
+        ? `Mixed saves ${formatINR(costDiff)} vs Diesel`
+        : `Mixed costs ${formatINR(Math.abs(costDiff))} more vs Diesel`;
+
+      document.getElementById('kpiTotalKm').textContent = `${run.Km.toFixed(1)} km`;
+      document.getElementById('kpiKmRef').textContent = kmDiff >= 0
+        ? `Mixed saves ${kmDiff.toFixed(1)} km vs Diesel`
+        : `Mixed adds ${Math.abs(kmDiff).toFixed(1)} km vs Diesel`;
+
+      document.getElementById('kpiTotalCo2').textContent = `${run.CO2_kg.toFixed(1)} kg`;
+      document.getElementById('kpiCo2Ref').textContent = co2Diff >= 0
+        ? `Mixed cuts ${co2Diff.toFixed(1)} kg CO₂ vs Diesel`
+        : `Mixed adds ${Math.abs(co2Diff).toFixed(1)} kg CO₂ vs Diesel`;
+
+      document.getElementById('kpiTotalVeh').textContent = run.Vehicles;
+      document.getElementById('kpiUtilRef').textContent = `Deduplicated Util: ${avgUtil.toFixed(1)}%`;
+      document.getElementById('kpiAvgGap').textContent = `${(run.Gap_pct || 0).toFixed(2)}%`;
+    }
+
+    function updateMapLegend(routes) {
+      const legendBox = document.getElementById('mapLegendBox');
+      if (!legendBox) return;
+
+      const items = [
+        `<div style="font-weight:700;color:#0F4C5C;margin-bottom:2px;">Legend</div>`,
+        `<div style="display:flex;align-items:center;gap:7px;">
+          <span style="width:11px;height:11px;border-radius:50%;background:#DC2626;border:1.5px solid #991B1B;display:inline-block;flex-shrink:0;"></span>
+          <span>Depot (ID = 0)</span>
+        </div>`
+      ];
+
+      routes.forEach(r => {
+        const color = getVehicleColor(r);
+        items.push(`
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span style="width:11px;height:11px;border-radius:50%;background:${color};display:inline-block;flex-shrink:0;"></span>
+            <span>Vehicle ${r.v} — ${r.t} (${r.cap} kg)</span>
+          </div>
+        `);
+      });
+
+      legendBox.innerHTML = items.join('');
+    }
+
+    function updateMap() {
+      let routes = ROUTES_DATA.filter(r => r.c === selectedCustomer && r.s === selectedScenario);
+      if (crossFilterVehicleKey) {
+        const filteredByVeh = routes.filter(r => `${r.c}-${r.s}-${r.v}` === crossFilterVehicleKey);
+        if (filteredByVeh.length) routes = filteredByVeh;
+      }
+
+      updateMapLegend(routes);
+
+      if (!mapInstance || !mapLayerGroup || typeof L === 'undefined') return;
+      mapLayerGroup.clearLayers();
+
+      const bounds = [];
+      routes.forEach(r => {
+        const color = getVehicleColor(r);
+        const latlngs = [];
+        r.stops.forEach(([stopNum, id, arrMin]) => {
+          const ord = ORDERS_DATA[String(id)];
+          if (!ord) return;
+          const [lat, lon, wt, sMin, eMin, svc, slot] = ord;
+          latlngs.push([lat, lon]);
+          bounds.push([lat, lon]);
+          if (id !== 0) {
+            const marker = L.circleMarker([lat, lon], {
+              radius: 6.5,
+              fillColor: color,
+              color: '#ffffff',
+              weight: 1.8,
+              fillOpacity: 0.92
+            });
+            marker.bindTooltip(`
+              <div style="font-size:12px;">
+                <strong>ID ${id}</strong> (Stop #${stopNum})<br/>
+                Vehicle ${r.v} (${r.t})<br/>
+                Arrival: ${minutesToClock(arrMin)}<br/>
+                Slot: ${formatTimeWindow(sMin, eMin)} (${slot})<br/>
+                Weight: ${wt} kg
+              </div>
+            `);
+            marker.addTo(mapLayerGroup);
+          }
+        });
+        if (latlngs.length > 1) {
+          L.polyline(latlngs, { color, weight: 2.8, opacity: 0.85, dashArray: '5, 5' }).addTo(mapLayerGroup);
+        }
+      });
+
+      const depotIcon = L.divIcon({
+        className: 'custom-depot-icon',
+        html: '<div class="depot-pin">D</div>',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
+      });
+      L.marker([23.3441, 85.3096], { icon: depotIcon, zIndexOffset: 1000 })
+        .bindTooltip('<strong>Ranchi Depot (ID = 0)</strong><br/>23.3441°N, 85.3096°E')
+        .addTo(mapLayerGroup);
+
+      if (bounds.length > 1) mapInstance.fitBounds(bounds, { padding: [25, 25], maxZoom: 13 });
+    }
+
+    function renderChart(id, cfg) {
+      if (typeof Chart === 'undefined') return;
+      if (charts[id]) charts[id].destroy();
+      const canvas = document.getElementById(id);
+      if (!canvas) return;
+      charts[id] = new Chart(canvas.getContext('2d'), cfg);
+    }
+
+    function updateCharts() {
+      if (typeof Chart === 'undefined') return;
+      const labels = ALL_CUSTOMERS.map(c => `${c}`);
+      const scenLegend = solidLegendConfig({ Diesel: COLORS.Diesel, Mixed: COLORS.Mixed });
+
+      // 1. Cost
+      renderChart('costChart', {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: ALL_SCENARIOS.map(s => ({
+            label: s,
+            data: ALL_CUSTOMERS.map(c => (RESULTS_DATA.find(r => r.Customers === c && r.Scenario === s) || {}).Cost || 0),
+            backgroundColor: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? COLORS[s] : rgba(COLORS[s], 0.28)),
+            borderColor: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? '#0F172A' : COLORS[s]),
+            borderWidth: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? 2 : 0.8),
+            borderRadius: 4
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: scenLegend },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => '₹' + v.toLocaleString('en-IN') } } }
+        }
+      });
+
+      // 2. CO2
+      renderChart('co2Chart', {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: ALL_SCENARIOS.map(s => ({
+            label: s,
+            data: ALL_CUSTOMERS.map(c => (RESULTS_DATA.find(r => r.Customers === c && r.Scenario === s) || {}).CO2_kg || 0),
+            backgroundColor: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? COLORS[s] : rgba(COLORS[s], 0.28)),
+            borderColor: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? '#0F172A' : COLORS[s]),
+            borderWidth: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? 2 : 0.8),
+            borderRadius: 4
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: scenLegend },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      // 3. Km
+      renderChart('kmChart', {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: ALL_SCENARIOS.map(s => ({
+            label: s,
+            data: ALL_CUSTOMERS.map(c => (RESULTS_DATA.find(r => r.Customers === c && r.Scenario === s) || {}).Km || 0),
+            backgroundColor: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? COLORS[s] : rgba(COLORS[s], 0.28)),
+            borderColor: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? '#0F172A' : COLORS[s]),
+            borderWidth: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? 2 : 0.8),
+            borderRadius: 4
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: scenLegend },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      // 4. Stacked Fixed vs Fuel
+      const runLabels = [], fixedData = [], fuelData = [];
+      const fixedBg = [], fuelBg = [], barBorder = [], barBorderW = [];
+      ALL_CUSTOMERS.forEach(c => {
+        ALL_SCENARIOS.forEach(s => {
+          const r = RESULTS_DATA.find(x => x.Customers === c && x.Scenario === s);
+          if (r) {
+            const isSel = (c === selectedCustomer && s === selectedScenario);
+            runLabels.push(`${c}-${s}`);
+            fixedData.push(r.Fixed_cost);
+            fuelData.push(r.Fuel_cost);
+            fixedBg.push(isSel ? COLORS.Fixed : rgba(COLORS.Fixed, 0.28));
+            fuelBg.push(isSel ? COLORS.Fuel : rgba(COLORS.Fuel, 0.28));
+            barBorder.push(isSel ? '#0F172A' : 'transparent');
+            barBorderW.push(isSel ? 1.8 : 0);
+          }
+        });
+      });
+
+      renderChart('fixedFuelChart', {
+        type: 'bar',
+        data: {
+          labels: runLabels,
+          datasets: [
+            { label: 'Fixed Cost (₹)', data: fixedData, backgroundColor: fixedBg, borderColor: barBorder, borderWidth: barBorderW },
+            { label: 'Fuel Cost (₹)', data: fuelData, backgroundColor: fuelBg, borderColor: barBorder, borderWidth: barBorderW }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: solidLegendConfig({ 'Fixed Cost (₹)': COLORS.Fixed, 'Fuel Cost (₹)': COLORS.Fuel })
+          },
+          scales: {
+            x: { stacked: true },
+            y: { stacked: true, beginAtZero: true, ticks: { callback: v => '₹' + v.toLocaleString('en-IN') } }
+          }
+        }
+      });
+
+      // 5. Line Chart: Gap %
+      renderChart('gapChart', {
+        type: 'line',
+        data: {
+          labels,
+          datasets: ALL_SCENARIOS.map(s => ({
+            label: s,
+            data: ALL_CUSTOMERS.map(c => (RESULTS_DATA.find(r => r.Customers === c && r.Scenario === s) || {}).Gap_pct || 0),
+            borderColor: COLORS[s],
+            backgroundColor: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? COLORS[s] : '#FFFFFF'),
+            pointBorderColor: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? '#0F172A' : COLORS[s]),
+            pointBorderWidth: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? 2.5 : 2),
+            pointRadius: ALL_CUSTOMERS.map(c => (c === selectedCustomer && s === selectedScenario) ? 8 : 4),
+            pointHoverRadius: 9,
+            borderWidth: 2.5,
+            tension: 0.15
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: scenLegend },
+          scales: { y: { beginAtZero: true, ticks: { callback: v => v + '%' } } }
+        }
+      });
+    }
+
+    function updateTables() {
+      const routes = ROUTES_DATA.filter(r => r.c === selectedCustomer && r.s === selectedScenario);
+
+      // Vehicle Table
+      const vBody = document.getElementById('vehicleTableBody');
+      vBody.innerHTML = '';
+      let totLoad = 0, totCap = 0, totKm = 0;
+
+      routes.forEach((r, idx) => {
+        totLoad += r.load; totCap += r.cap; totKm += r.km;
+        const util = (r.load / r.cap) * 100;
+        const key = `${r.c}-${r.s}-${r.v}`;
+        const isSelected = crossFilterVehicleKey === key;
+        const vColor = getVehicleColor(r);
+
+        const tr = document.createElement('tr');
+        tr.className = `veh-row ${isSelected ? 'selected-row' : ''}`;
+        tr.style.background = isSelected ? '#E6F4F1' : (idx % 2 === 1 ? '#F8FAFC' : '#FFFFFF');
+        tr.style.borderBottom = '1px solid #F1F5F9';
+        tr.onclick = () => {
+          crossFilterVehicleKey = (crossFilterVehicleKey === key) ? null : key;
+          updateTables();
+          updateMap();
+        };
+        tr.innerHTML = `
+          <td style="padding:8px 12px;font-weight:600;color:#0F4C5C;">${r.c}-${r.s}</td>
+          <td style="padding:8px;white-space:nowrap;">
+            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${vColor};margin-right:5px;vertical-align:middle;"></span>V${r.v}
+          </td>
+          <td style="padding:8px;font-weight:500;color:${r.t === 'EV' ? '#0F766E' : '#E67E22'};">${r.t}</td>
+          <td style="padding:8px;text-align:right;">${r.load}</td>
+          <td style="padding:8px;text-align:right;">${r.cap}</td>
+          <td style="padding:8px 12px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div style="flex:1;background:#E2E8F0;height:10px;border-radius:3px;overflow:hidden;">
+                <div style="background:${vColor};height:100%;width:${Math.min(100, util).toFixed(1)}%;"></div>
+              </div>
+              <span style="width:40px;text-align:right;font-weight:600;">${util.toFixed(1)}%</span>
+            </div>
+          </td>
+          <td style="padding:8px 12px;text-align:right;">${r.km.toFixed(2)}</td>
+        `;
+        vBody.appendChild(tr);
+      });
+
+      const totUtil = totCap > 0 ? (totLoad / totCap) * 100 : 0;
+      document.getElementById('vehicleTableFoot').innerHTML = `
+        <tr>
+          <td style="padding:8px 12px;" colspan="3">Total (${routes.length} vehicle${routes.length === 1 ? '' : 's'})</td>
+          <td style="padding:8px;text-align:right;">${totLoad.toLocaleString('en-IN')}</td>
+          <td style="padding:8px;text-align:right;">${totCap.toLocaleString('en-IN')}</td>
+          <td style="padding:8px 12px;text-align:right;">${totUtil.toFixed(1)}%</td>
+          <td style="padding:8px 12px;text-align:right;">${totKm.toFixed(2)}</td>
+        </tr>
+      `;
+
+      // Stop-by-Stop Table
+      const sBody = document.getElementById('stopTableBody');
+      sBody.innerHTML = '';
+      const stopRoutes = crossFilterVehicleKey
+        ? routes.filter(r => `${r.c}-${r.s}-${r.v}` === crossFilterVehicleKey)
+        : routes;
+
+      document.getElementById('stopTableSub').textContent = crossFilterVehicleKey
+        ? `Cross-filtered to ${crossFilterVehicleKey} (click row again to clear)`
+        : `Showing ${stopRoutes.length} vehicle route(s) • Shift: 8:00 AM – 4:00 PM`;
+
+      let rowIdx = 0;
+      stopRoutes.forEach(r => {
+        const vColor = getVehicleColor(r);
+        r.stops.forEach(([stopNum, id, arrMin]) => {
+          const ord = ORDERS_DATA[String(id)];
+          const twClock = formatTimeWindow(ord[3], ord[4]);
+          const arrLabel = minutesToClock(arrMin);
+          const bg = rowIdx++ % 2 === 1 ? '#F8FAFC' : '#FFFFFF';
+          sBody.innerHTML += `
+            <tr style="background:${bg};border-bottom:1px solid #F1F5F9;">
+              <td style="padding:6px 10px;font-weight:600;color:#0F4C5C;white-space:nowrap;">
+                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${vColor};margin-right:5px;vertical-align:middle;"></span>V${r.v}
+              </td>
+              <td style="padding:6px 8px;">${stopNum}</td>
+              <td style="padding:6px 8px;">${id === 0 ? '0 (Depot)' : id}</td>
+              <td style="padding:6px 8px;font-family:monospace;font-size:11.5px;white-space:nowrap;">${arrLabel}</td>
+              <td style="padding:6px 8px;color:#475569;white-space:nowrap;">${twClock}</td>
+              <td style="padding:6px 8px;text-align:right;">${ord[2]}</td>
+              <td style="padding:6px 10px;white-space:nowrap;">${ord[6]}</td>
+            </tr>
+          `;
+        });
+      });
+    }
+
+    function refreshAll() {
+      readSlicers();
+      updateKPIs();
+      updateMap();
+      updateCharts();
+      updateTables();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initMap();
+
+      document.querySelectorAll('.cust-radio, .scen-radio').forEach(radio => {
+        radio.addEventListener('change', () => {
+          crossFilterVehicleKey = null;
+          refreshAll();
+        });
+      });
+
+      document.getElementById('clearSlicersBtn').addEventListener('click', () => {
+        document.querySelector(`.cust-radio[value="${DEFAULT_CUSTOMER}"]`).checked = true;
+        document.querySelector(`.scen-radio[value="${DEFAULT_SCENARIO}"]`).checked = true;
+        crossFilterVehicleKey = null;
+        refreshAll();
+      });
+
+      refreshAll();
+    });
+  </script>
+</body>
+</html>
